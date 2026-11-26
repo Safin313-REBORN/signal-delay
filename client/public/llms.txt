@@ -1,0 +1,17 @@
+# SIGNAL DELAY
+
+> A 1970s mission-control editorial thriller and 3D browser game built for the "Out of this World" game jam.
+
+## Overview
+- **URL:** https://signaldelay.space/
+- **Genre:** Social-engineering & telemetry deduction thriller
+- **Shift Duration:** 4 minutes (240 seconds)
+- **Core Loop:** Command Mars Base Ares, inspect Earth-Mars light-delay physics (760s), rotating watch phrases, DSN relay routing, and urgency tone across 25 handwritten transmissions against an adaptive impostor bot.
+- **Tech Stack:** React, TypeScript, Vite, Three.js, GSAP, Zustand, Fastify, Socket.IO, SQLite.
+- **Price:** Free ($0.00), no ads, no tracking SDKs, full offline showcase mode.
+
+## Key Pages
+- `/` — Main Mission Briefing & 3D Mars Orbital Telemetry
+- `/login` — Callsign Sign-In & Guest Access
+- `/leaderboard` — Watch Commander Leaderboard & NASA/Font Licences
+- `/legal` — Privacy Policy, Terms of Service, Refund Policy, Cookie Policy, and Data Deletion

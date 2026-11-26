@@ -1,0 +1,56 @@
+:root {
+  /* Core Palette — 1970s Mission Control Manual */
+  --color-ink: #101214;
+  --color-ink-muted: #4A4D50;
+  --color-ink-faint: rgba(16, 18, 20, 0.14);
+  --color-paper: #E9E4D8;
+  --color-paper-alt: #DFD9CA;
+  --color-paper-bright: #F3EFE6;
+
+  --color-signal: #FF5A1F;
+  --color-signal-ink: #101214;
+  --color-teal: #2F8F83;
+  --color-alarm: #C92A2A;
+  --color-alarm-soft: rgba(201, 42, 42, 0.12);
+  --color-teal-soft: rgba(47, 143, 131, 0.14);
+  --color-signal-soft: rgba(255, 90, 31, 0.14);
+
+  /* Typography */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8px Spacing Scale */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* Borders & Radii */
+  --rule: 1px solid var(--color-ink);
+  --rule-faint: 1px solid var(--color-ink-faint);
+  --rule-heavy: 2px solid var(--color-ink);
+  --radius: 2px;
+
+  /* Motion (150-300ms) */
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Focus */
+  --focus-ring: 2px solid var(--color-signal);
+}
+
+[data-theme='dark'] {
+  --color-ink: #E9E4D8;
+  --color-ink-muted: #B6B1A6;
+  --color-ink-faint: rgba(233, 228, 216, 0.18);
+  --color-paper: #101214;
+  --color-paper-alt: #181B1F;
+  --color-paper-bright: #1E2227;
+  --color-signal-ink: #101214;
+}

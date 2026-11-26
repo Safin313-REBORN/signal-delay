@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://signaldelay.space/sitemap.xml
