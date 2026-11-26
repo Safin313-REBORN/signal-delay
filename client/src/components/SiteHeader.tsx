@@ -9,6 +9,7 @@ interface SearchEntry {
 
 const SEARCH_INDEX: SearchEntry[] = [
   { title: 'Mission Briefing & 3D Mars', keywords: 'home start shift tutorial mars 3d', screen: 'MENU' },
+  { title: 'Agent Training Lab', keywords: 'train agent bot rl weights', screen: 'TRAINING' },
   { title: 'Operator Sign-In', keywords: 'login callsign guest consent age', screen: 'LOGIN' },
   { title: 'Leaderboard & Credits', keywords: 'scores nasa licence fonts', screen: 'LEADERBOARD' },
   { title: 'Privacy Policy & Data Deletion', keywords: 'privacy gdpr delete data cookies', screen: 'LEGAL' },
@@ -153,6 +154,16 @@ export function SiteHeader() {
             }}
           >
             Leaderboard
+          </a>
+          <a
+            href="/training"
+            className={`nav-link ${screen === 'TRAINING' ? 'is-active' : ''}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('TRAINING');
+            }}
+          >
+            Train Agent
           </a>
           <a
             href="/legal"

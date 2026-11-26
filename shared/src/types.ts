@@ -1,5 +1,7 @@
 export type ClueType = 'timestamp' | 'authPhrase' | 'routing' | 'urgency';
 
+export type DifficultyMode = 'CADET' | 'COMMANDER' | 'VETERAN';
+
 export type DecisionType = 'OBEY' | 'REJECT';
 
 export type EndingType = 'CLEAN_WATCH' | 'COMPROMISED_WATCH' | 'BASE_LOST';

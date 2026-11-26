@@ -56,12 +56,13 @@ export class SessionManager {
   startSession(
     sessionId: string,
     callsign: string,
-    options: { seed?: number; isTutorial?: boolean }
+    options: { seed?: number; isTutorial?: boolean; difficulty?: 'CADET' | 'COMMANDER' | 'VETERAN' }
   ) {
     const engine = new GameEngine({
       sessionId,
       seed: options.seed,
       isTutorial: options.isTutorial,
+      difficulty: options.difficulty,
     });
     this.sessions.set(sessionId, {
       engine,

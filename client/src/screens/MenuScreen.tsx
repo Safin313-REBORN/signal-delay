@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { DifficultyMode } from '@signal-delay/shared';
 import { useGameStore } from '../store/gameStore';
 import { MarsOrbital3D } from '../components/MarsOrbital3D';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -6,9 +8,13 @@ import { CopyButton } from '../components/CopyButton';
 export function MenuScreen() {
   const callsign = useGameStore((s) => s.callsign);
   const offlineMode = useGameStore((s) => s.offlineMode);
+  const difficulty = useGameStore((s) => s.difficulty);
+  const setDifficulty = useGameStore((s) => s.setDifficulty);
+  const trainedProfile = useGameStore((s) => s.trainedProfile);
   const startShift = useGameStore((s) => s.startShift);
   const setScreen = useGameStore((s) => s.setScreen);
   const fetchLeaderboard = useGameStore((s) => s.fetchLeaderboard);
+  const [customSeed, setCustomSeed] = useState<string>('');
 
   const openLeaderboard = () => {
     fetchLeaderboard();
@@ -87,12 +93,78 @@ export function MenuScreen() {
                 </div>
               </div>
 
+              {/* Shift Options: Difficulty & Custom Seed */}
+              <div
+                style={{
+                  border: 'var(--rule)',
+                  padding: 12,
+                  marginBottom: 20,
+                  background: 'var(--color-paper-bright)',
+                }}
+              >
+                <div className="mono" style={{ fontSize: 11, fontWeight: 600, marginBottom: 8 }}>
+                  SHIFT OPTIONS // DIFFICULTY &amp; SEED
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                  {(
+                    [
+                      ['CADET', 'Cadet (0.75x drain, 45s verify)'],
+                      ['COMMANDER', 'Commander (Standard 4-min)'],
+                      ['VETERAN', 'Veteran (1.25x drain, 75s verify)'],
+                    ] as [DifficultyMode, string][]
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      className={`btn ${difficulty === mode ? 'btn-primary' : ''}`}
+                      style={{ padding: '6px 10px', fontSize: 11 }}
+                      onClick={() => setDifficulty(mode)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                  <label htmlFor="seed-input" className="mono" style={{ fontSize: 11 }}>
+                    SEED (OPTIONAL):
+                  </label>
+                  <input
+                    id="seed-input"
+                    type="number"
+                    value={customSeed}
+                    onChange={(e) => setCustomSeed(e.target.value)}
+                    placeholder="Random"
+                    className="mono"
+                    style={{
+                      width: 120,
+                      padding: '5px 8px',
+                      border: 'var(--rule)',
+                      borderRadius: 'var(--radius)',
+                      background: 'var(--color-paper)',
+                      color: 'var(--color-ink)',
+                      fontSize: 12,
+                    }}
+                  />
+                  {trainedProfile && (
+                    <span className="mono" style={{ fontSize: 11, color: 'var(--color-teal)' }}>
+                      AGENT TRAINED ({trainedProfile.catchRatePct}% CATCH)
+                    </span>
+                  )}
+                </div>
+              </div>
+
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <button
                   type="button"
                   className="btn btn-primary"
                   style={{ padding: '14px 24px', fontSize: 14 }}
-                  onClick={() => startShift({ isTutorial: false })}
+                  onClick={() => {
+                    const parsedSeed = Number(customSeed);
+                    startShift({
+                      isTutorial: false,
+                      seed: customSeed && Number.isFinite(parsedSeed) ? parsedSeed : undefined,
+                    });
+                  }}
                 >
                   Begin 4-Minute Shift
                 </button>
@@ -103,6 +175,9 @@ export function MenuScreen() {
                   onClick={() => startShift({ isTutorial: true })}
                 >
                   40s Training Drill
+                </button>
+                <button type="button" className="btn" onClick={() => setScreen('TRAINING')}>
+                  Train Agent Lab
                 </button>
                 <button type="button" className="btn" onClick={openLeaderboard}>
                   Leaderboard &amp; Credits

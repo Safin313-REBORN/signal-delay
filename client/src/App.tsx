@@ -12,9 +12,13 @@ import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
 import { PageUtilities } from './components/PageUtilities';
 import { ContactWidget } from './components/ContactWidget';
+import { MissionChatbot } from './components/MissionChatbot';
 
 const MenuScreen = lazy(() =>
   import('./screens/MenuScreen').then((m) => ({ default: m.MenuScreen }))
+);
+const TrainingLabScreen = lazy(() =>
+  import('./screens/TrainingLabScreen').then((m) => ({ default: m.TrainingLabScreen }))
 );
 const ConsoleScreen = lazy(() =>
   import('./screens/ConsoleScreen').then((m) => ({ default: m.ConsoleScreen }))
@@ -63,6 +67,11 @@ const PAGE_META: Record<ScreenId, { title: string; description: string; path: st
     description: 'Top Watch Commander scores, NASA public-domain imagery credits, and open-source licences.',
     path: '/leaderboard',
   },
+  TRAINING: {
+    title: 'Agent Training Lab | SIGNAL DELAY',
+    description: 'Train your deterministic ARES-7 detection agent across simulated Mars shifts.',
+    path: '/training',
+  },
   LEGAL: {
     title: 'Privacy, Terms & Data Deletion | SIGNAL DELAY',
     description: 'Read the SIGNAL DELAY Privacy Policy, Terms of Service, Refund Policy, Cookie Policy, and submit data deletion requests.',
@@ -77,6 +86,8 @@ const PAGE_META: Record<ScreenId, { title: string; description: string; path: st
 
 export function App() {
   const screen = useGameStore((s) => s.screen);
+  const snapshot = useGameStore((s) => s.snapshot);
+  const selectedMessageId = useGameStore((s) => s.selectedMessageId);
   const darkMode = useGameStore((s) => s.darkMode);
   const setScreen = useGameStore((s) => s.setScreen);
   const caption = useGameStore((s) => s.caption);
@@ -142,6 +153,7 @@ export function App() {
           {screen === 'CONSOLE' && <ConsoleScreen />}
           {screen === 'DEBRIEF' && <DebriefScreen />}
           {screen === 'LEADERBOARD' && <LeaderboardScreen />}
+          {screen === 'TRAINING' && <TrainingLabScreen />}
           {screen === 'LEGAL' && <LegalScreen />}
           {screen === 'NOT_FOUND' && <NotFoundScreen />}
         </Suspense>
@@ -149,6 +161,14 @@ export function App() {
 
       {showChrome && <SiteFooter />}
       {showChrome && <ContactWidget />}
+      {(screen === 'MENU' || screen === 'CONSOLE' || screen === 'TRAINING') && (
+        <MissionChatbot
+          selectedMessage={
+            snapshot?.messages.find((m) => m.id === selectedMessageId) ??
+            snapshot?.messages[snapshot.messages.length - 1]
+          }
+        />
+      )}
       <PageUtilities />
       <CookieBanner />
 

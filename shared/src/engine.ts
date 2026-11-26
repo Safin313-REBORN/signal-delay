@@ -32,6 +32,7 @@ export interface EngineOptions {
   sessionId: string;
   seed?: number;
   isTutorial?: boolean;
+  difficulty?: 'CADET' | 'COMMANDER' | 'VETERAN';
   /** Optional override for message count (e.g. 5 for quick tests) */
   maxMessages?: number;
 }
@@ -44,9 +45,11 @@ export class GameEngine {
   readonly sessionId: string;
   readonly seed: number;
   readonly isTutorial: boolean;
+  readonly difficulty: 'CADET' | 'COMMANDER' | 'VETERAN';
   readonly durationSec: number;
   readonly verifyDelaySec: number;
   readonly messageIntervalSec: number;
+  readonly drainMultiplier: number;
 
   private elapsedSec = 0;
   private resources: ResourceState = { ...GAME_CONSTANTS.INITIAL_RESOURCES };
@@ -65,8 +68,22 @@ export class GameEngine {
     this.sessionId = options.sessionId;
     this.seed = options.seed ?? Math.floor(Math.random() * 1_000_000_000);
     this.isTutorial = Boolean(options.isTutorial);
+    this.difficulty = options.difficulty ?? 'COMMANDER';
     this.durationSec = this.isTutorial ? 40 : GAME_CONSTANTS.SHIFT_DURATION_SEC;
-    this.verifyDelaySec = this.isTutorial ? 5 : GAME_CONSTANTS.VERIFY_DELAY_SEC;
+    this.verifyDelaySec = this.isTutorial
+      ? 5
+      : this.difficulty === 'CADET'
+        ? 45
+        : this.difficulty === 'VETERAN'
+          ? 75
+          : GAME_CONSTANTS.VERIFY_DELAY_SEC;
+    this.drainMultiplier = this.isTutorial
+      ? 0.25
+      : this.difficulty === 'CADET'
+        ? 0.75
+        : this.difficulty === 'VETERAN'
+          ? 1.25
+          : 1;
     this.messageIntervalSec = this.isTutorial ? 10 : GAME_CONSTANTS.MESSAGE_INTERVAL_SEC;
 
     if (this.isTutorial) {
@@ -120,7 +137,7 @@ export class GameEngine {
     this.elapsedSec = Math.min(this.durationSec, this.elapsedSec + dtSec);
 
     // 1. Drain base resources
-    const drainScale = this.isTutorial ? 0.25 : 1;
+    const drainScale = this.drainMultiplier;
     this.resources.oxygen = clampResource(
       this.resources.oxygen - GAME_CONSTANTS.BASE_DRAIN_PER_SEC.oxygen * dtSec * drainScale
     );

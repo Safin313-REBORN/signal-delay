@@ -51,15 +51,36 @@ h4 {
   gap: var(--space-2);
 }
 
-.col-3 { grid-column: span 3; }
-.col-4 { grid-column: span 4; }
-.col-5 { grid-column: span 5; }
-.col-6 { grid-column: span 6; }
-.col-7 { grid-column: span 7; }
-.col-8 { grid-column: span 8; }
-.col-12 { grid-column: span 12; }
+.col-3 {
+  grid-column: span 3;
+}
+
+.col-4 {
+  grid-column: span 4;
+}
+
+.col-5 {
+  grid-column: span 5;
+}
+
+.col-6 {
+  grid-column: span 6;
+}
+
+.col-7 {
+  grid-column: span 7;
+}
+
+.col-8 {
+  grid-column: span 8;
+}
+
+.col-12 {
+  grid-column: span 12;
+}
 
 @media (max-width: 960px) {
+
   .col-3,
   .col-4,
   .col-5,
@@ -238,14 +259,26 @@ h4 {
 }
 
 @keyframes mars-spin {
-  from { background-position-x: 0%; }
-  to { background-position-x: 200%; }
+  from {
+    background-position-x: 0%;
+  }
+
+  to {
+    background-position-x: 200%;
+  }
 }
 
 /* Low Oxygen Subtle Pulse */
 @keyframes low-o2-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.65; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.65;
+  }
 }
 
 .pulse-low-o2 {
@@ -254,12 +287,29 @@ h4 {
 
 /* Screen Distortion ONLY on Impostor Exposed or System Failure */
 @keyframes glitch-burst {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-4px, 2px); }
-  40% { transform: translate(4px, -2px); }
-  60% { transform: translate(-2px, -1px); }
-  80% { transform: translate(2px, 1px); }
-  100% { transform: translate(0, 0); }
+  0% {
+    transform: translate(0, 0);
+  }
+
+  20% {
+    transform: translate(-4px, 2px);
+  }
+
+  40% {
+    transform: translate(4px, -2px);
+  }
+
+  60% {
+    transform: translate(-2px, -1px);
+  }
+
+  80% {
+    transform: translate(2px, 1px);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
 }
 
 .distortion-active {
@@ -267,11 +317,13 @@ h4 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .mars-globe-texture,
   .pulse-low-o2,
   .distortion-active {
     animation: none !important;
   }
+
   *,
   *::before,
   *::after {
@@ -340,8 +392,15 @@ h4 {
 }
 
 @keyframes loading-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .loading-pulse {
@@ -366,6 +425,7 @@ h4 {
 }
 
 @media print {
+
   .no-print,
   .site-header,
   .site-footer,
@@ -373,10 +433,12 @@ h4 {
   canvas {
     display: none !important;
   }
+
   body {
     background: #ffffff !important;
     color: #000000 !important;
   }
+
   .panel {
     border: 1px solid #000000 !important;
   }
@@ -497,12 +559,15 @@ h4 {
   .desktop-nav {
     display: none;
   }
+
   .mobile-menu-btn {
     display: inline-flex;
   }
+
   .mobile-nav-drawer {
     display: flex;
   }
+
   .site-header-inner,
   .site-footer-inner {
     padding-left: var(--space-2);

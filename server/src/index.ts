@@ -322,13 +322,23 @@ export async function buildServer(dbPath?: string) {
     const user = socket.data.user as { sub: string; callsign: string };
     socket.join(user.sub);
 
-    socket.on('game:start', (payload?: { seed?: unknown; isTutorial?: unknown }) => {
+    socket.on('game:start', (payload?: { seed?: unknown; isTutorial?: unknown; difficulty?: unknown }) => {
       const seed =
         typeof payload?.seed === 'number' && Number.isFinite(payload.seed)
           ? Math.floor(payload.seed)
           : undefined;
       const isTutorial = Boolean(payload?.isTutorial);
-      const snapshot = sessionManager.startSession(user.sub, user.callsign, { seed, isTutorial });
+      const difficulty =
+        payload?.difficulty === 'CADET' ||
+        payload?.difficulty === 'COMMANDER' ||
+        payload?.difficulty === 'VETERAN'
+          ? payload.difficulty
+          : 'COMMANDER';
+      const snapshot = sessionManager.startSession(user.sub, user.callsign, {
+        seed,
+        isTutorial,
+        difficulty,
+      });
       socket.emit('game:state', snapshot);
     });
 

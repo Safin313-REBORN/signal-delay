@@ -3,8 +3,10 @@ import { io, Socket } from 'socket.io-client';
 import {
   ClientGameSnapshot,
   DecisionType,
+  DifficultyMode,
   EndingType,
   GameEngine,
+  TrainedAgentProfile,
 } from '@signal-delay/shared';
 import { telemetryAudio } from '../audio/synth';
 
@@ -15,6 +17,7 @@ export type ScreenId =
   | 'CONSOLE'
   | 'DEBRIEF'
   | 'LEADERBOARD'
+  | 'TRAINING'
   | 'LEGAL'
   | 'NOT_FOUND';
 
@@ -25,6 +28,7 @@ export const SCREEN_PATHS: Record<ScreenId, string> = {
   CONSOLE: '/console',
   DEBRIEF: '/debrief',
   LEADERBOARD: '/leaderboard',
+  TRAINING: '/training',
   LEGAL: '/legal',
   NOT_FOUND: '/404',
 };
@@ -38,6 +42,8 @@ export function screenFromPathname(pathname: string): ScreenId {
       return 'LOGIN';
     case '/leaderboard':
       return 'LEADERBOARD';
+    case '/training':
+      return 'TRAINING';
     case '/legal':
       return 'LEGAL';
     case '/console':
@@ -87,6 +93,8 @@ interface GameStoreState {
   distortionActive: boolean;
   muted: boolean;
   darkMode: boolean;
+  difficulty: DifficultyMode;
+  trainedProfile: TrainedAgentProfile | null;
   caption: string | null;
   leaderboard: LeaderboardEntry[];
   loadingLeaderboard: boolean;
@@ -94,6 +102,8 @@ interface GameStoreState {
 
   setScreen: (screen: ScreenId) => void;
   setOfflineMode: (offline: boolean) => void;
+  setDifficulty: (difficulty: DifficultyMode) => void;
+  setTrainedProfile: (profile: TrainedAgentProfile) => void;
   toggleMute: () => void;
   toggleDarkMode: () => void;
   setCaption: (caption: string | null) => void;
@@ -168,6 +178,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   darkMode:
     typeof window !== 'undefined' &&
     localStorage.getItem('signal_delay_theme_v1') === 'dark',
+  difficulty: 'COMMANDER',
+  trainedProfile: null,
   caption: null,
   leaderboard: [],
   loadingLeaderboard: false,
@@ -178,6 +190,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ screen, inspectOpen: false });
   },
   setOfflineMode: (offlineMode) => set({ offlineMode }),
+  setDifficulty: (difficulty) => set({ difficulty }),
+  setTrainedProfile: (trainedProfile) => set({ trainedProfile }),
   clearError: () => set({ errorBanner: null }),
 
   toggleDarkMode: () => {
@@ -268,7 +282,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       socket = null;
     }
     if (!get().offlineMode) {
-      fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      fetch('/api/auth/logout', { method: 'POST' }).catch(() => { });
     }
     pushScreenUrl('LOGIN');
     set({
@@ -306,7 +320,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   startShift: (options) => {
     stopOfflineLoop();
-    const { offlineMode, token, callsign } = get();
+    const { offlineMode, token, callsign, difficulty } = get();
     const isTutorial = Boolean(options?.isTutorial);
     const seed = options?.seed ?? Math.floor(Math.random() * 1_000_000);
 
@@ -315,6 +329,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         sessionId: `offline-${Date.now()}`,
         seed,
         isTutorial,
+        difficulty,
       });
       const initialSnap = offlineEngine.getSnapshot();
       set({
@@ -357,7 +372,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     socket = io({ auth: { token } });
 
     socket.on('connect', () => {
-      socket?.emit('game:start', { seed, isTutorial });
+      socket?.emit('game:start', { seed, isTutorial, difficulty });
     });
 
     socket.on('connect_error', () => {
@@ -473,6 +488,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   fetchLeaderboard: async () => {
     set({ loadingLeaderboard: true });
     if (get().offlineMode) {
+      set({ leaderboard: loadOfflineLeaderboard() });
       set({ leaderboard: loadOfflineLeaderboard(), loadingLeaderboard: false });
       return;
     }
@@ -480,8 +496,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       const res = await fetch('/api/leaderboard?limit=20');
       if (!res.ok) throw new Error('Failed');
       const data = (await res.json()) as { entries: LeaderboardEntry[] };
+      set({ leaderboard: data.entries });
       set({ leaderboard: data.entries, loadingLeaderboard: false });
     } catch {
+      set({ leaderboard: loadOfflineLeaderboard() });
       set({ leaderboard: loadOfflineLeaderboard(), loadingLeaderboard: false });
     }
   },

@@ -6,6 +6,7 @@ import {
   adaptImpostorMessage,
   createInitialBotState,
   recordPlayerDecisionForBot,
+  runAgentTraining,
   shuffleSeeded,
 } from './index.js';
 
@@ -86,5 +87,12 @@ describe('SIGNAL DELAY shared game engine', () => {
     expect(snap.finished).toBe(true);
     expect(['CLEAN_WATCH', 'COMPROMISED_WATCH', 'BASE_LOST']).toContain(snap.ending);
     expect(snap.timeline?.length).toBeGreaterThan(0);
+  });
+
+  it('trains the deterministic detection agent across simulated shifts', () => {
+    const profile = runAgentTraining(20, 'BALANCED', 100);
+    expect(profile.episodes).toBe(20);
+    expect(profile.catchRatePct).toBeGreaterThanOrEqual(70);
+    expect(profile.clueWeights.timestamp).toBeGreaterThanOrEqual(1);
   });
 });
